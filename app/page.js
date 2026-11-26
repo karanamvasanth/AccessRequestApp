@@ -25,6 +25,7 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [rejectionErrorId, setRejectionErrorId] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -39,6 +40,15 @@ export default function Page() {
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form).entries());
     const decision = event.nativeEvent.submitter?.value || 'approve';
+    setRejectionErrorId(null);
+
+    if (requestId && decision === 'reject' && !fields.reason?.trim()) {
+      setError('');
+      setNotice('');
+      setRejectionErrorId(requestId);
+      form.elements.namedItem('reason')?.focus();
+      return;
+    }
     setBusy(true);
     setError('');
     setNotice('');

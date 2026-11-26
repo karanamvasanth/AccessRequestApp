@@ -42,6 +42,33 @@ npm start
 
 The five automated tests cover creation, field validation, approval, rejection, duplicate decisions, and persistence. They run against isolated databases.
 
+## Application Flow
+
+```mermaid
+flowchart TD
+    A["Employee submits an access request"] --> B["Next.js validates the request"]
+    B --> C["SQLite saves it as Pending"]
+    C --> D["Manager opens the pending request"]
+    D --> E{"Manager decision"}
+    E -->|Approve| F["Save as Approved"]
+    E -->|Reject| G["Validate the rejection reason"]
+    G --> H["Save as Rejected"]
+    F --> I["Show the updated status and history"]
+    H --> I
+```
+
+1. **Submit a request.** In **Employee** view, enter your name, choose GitHub, AWS, Slack, or Google Workspace, and explain why you need access. The React form sends the request to `POST /api/requests`. The Next.js backend validates the fields and saves the request as **Pending**, along with the creator’s name and submission time.
+
+2. **View requests.** The page loads requests from `GET /api/requests`. Both roles can see all requests and filter the list by **Pending**, **Approved**, or **Rejected**.
+
+3. **Review a request.** Switch the **View as** dropdown to **Manager**, open a pending request, and enter your name. Select **Approve** or **Reject**. Rejection requires a reason. The backend saves the first valid decision, and the request can no longer be approved or rejected again.
+
+4. **Check the history.** Expand **History** on any request to see who created it and when. After a decision, it also shows who approved or rejected it, when they did so, and the rejection reason if applicable.
+
+5. **Restart the app.** Requests, decisions, and timestamps are stored in `data/requests.sqlite`. When the app starts again, the request list loads the saved records from the same file.
+
+The role dropdown and entered names simulate employee and manager identities. The app records decisions, while access to the selected system is managed separately.
+
 ## AI tools used
 
-OpenAI Codex generated the Next.js interface, API handlers, SQLite storage, tests, and README. It also ran tests and checked the production build and API workflow.
+I used OpenAI Codex to help build the Next.js app, write automated tests, and verify the build and API workflow.
